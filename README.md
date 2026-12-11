@@ -73,11 +73,11 @@ menusio.build({
 | `article` | string | - | **Povinný.** CSS selektor hlavního kontejneru |
 | `selectors` | string | - | **Povinný.** CSS selektory pro nadpisy (např. "h2, h3") |
 | `ordered` | boolean | false | Typ seznamu (true = číslovaný, false = odrážkový) |
-| `selectorBeforeMenu` | string | "h1" | Selektor elementu, za který se vloží menu |
+| `selectorBeforeMenu` | string | první `h1` v `article` | Selektor elementu (hledá se v celém dokumentu), za který se vloží menu |
 | `existingIds` | boolean | false | Použít existující ID místo generování nových |
 | `selectorLink` | boolean | true | Převést nadpisy na odkazy |
 | `classesNotInMenu` | array | [] | Pole CSS tříd, které se mají vyloučit z menu |
-| `minItems` | number | 0 | Minimální počet položek pro zobrazení menu |
+| `minItems` | number | 0 | Minimální počet položek pro zobrazení menu (bez položek se menu nevloží nikdy) |
 
 ## 📝 Příklady použití
 
@@ -163,16 +163,16 @@ Menu má ID `js-menusio`, které můžete stylovat:
 
 ### `menusio.build(config)`
 
-Vytvoří menu podle konfigurace.
+Vytvoří menu podle konfigurace. Opakované volání je bezpečné — předchozí menu se nejdřív odstraní, takže na stránce je vždy jen jeden `<nav id="js-menusio">`.
 
 **Parametry:**
 - `config` (Object) - Objekt s konfigurací
 
 **Vrací:**
-- `undefined`
+- vytvořený `<nav>` element, nebo `undefined`, pokud se menu nevložilo (žádné položky, méně než `minItems`, nenalezený kontejner/kotva nebo chyba)
 
-**Výjimky:**
-- Vyhodí chybu při chybějících povinných parametrech
+**Chyby:**
+- Nevyhazuje výjimky — chybějící povinné parametry a jiné chyby se zalogují přes `console.error`
 
 ### `menusio.destroy()`
 

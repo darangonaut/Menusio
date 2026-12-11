@@ -101,16 +101,30 @@ const menusio = (() => {
         const link = document.createElement("a");
 
         const id = ensureUniqueId(element, useExistingId, usedIds, index);
-        link.href = `#${id}`;
-        link.textContent = element.textContent;
+        const href = `#${id}`;
+        link.href = href;
+        // Text bez zalomení řádků a vícenásobných mezer ze zdrojového HTML
+        link.textContent = element.textContent.replace(/\s+/g, " ").trim();
+        li.appendChild(link);
 
         if (makeSelectorLink) {
-            // Nadpis se stane odkazem na sebe sama; do menu jde kopie
-            element.innerHTML = "";
-            element.appendChild(link);
-            li.appendChild(link.cloneNode(true));
-        } else {
-            li.appendChild(link);
+            // Nadpis se stane odkazem na sebe sama. Původní obsah (např. <code>,
+            // <em>) se přesune do odkazu, místo aby se přepsal holým textem.
+            const existing = element.querySelector(":scope > a[data-menusio-link]");
+            if (existing) {
+                // Opakovaný build() – nadpis už odkaz má, jen aktualizujeme href
+                existing.href = href;
+            } else if (!element.querySelector("a")) {
+                // Do nadpisu, který už obsahuje odkaz, nevkládáme další
+                // (vnořené <a> je nevalidní HTML)
+                const headingLink = document.createElement("a");
+                headingLink.href = href;
+                headingLink.setAttribute("data-menusio-link", "");
+                while (element.firstChild) {
+                    headingLink.appendChild(element.firstChild);
+                }
+                element.appendChild(headingLink);
+            }
         }
 
         return li;
@@ -155,12 +169,23 @@ const menusio = (() => {
 
             let top = stack[stack.length - 1];
 
-            // Zanoříme se hlouběji – nový podseznam do poslední položky
+            // Zanoříme se hlouběji – podseznam do poslední položky
             if (level > top.level) {
-                const sub = document.createElement(listTag);
                 const parentLi = top.list.lastElementChild;
-                (parentLi || top.list).appendChild(sub);
-                stack.push({ level, list: sub });
+                if (parentLi) {
+                    // Znovu použijeme existující podseznam (např. h2 → h4 → h3)
+                    let sub = parentLi.lastElementChild;
+                    if (!sub || sub.tagName !== listTag.toUpperCase()) {
+                        sub = document.createElement(listTag);
+                        parentLi.appendChild(sub);
+                    }
+                    stack.push({ level, list: sub });
+                } else {
+                    // Hlubší nadpis bez rodiče (např. h3 před prvním h2):
+                    // <ul> nesmí být přímým potomkem <ul>, proto položku dáme
+                    // do aktuálního seznamu a jen si zapamatujeme hlubší úroveň.
+                    stack.push({ level, list: top.list });
+                }
                 top = stack[stack.length - 1];
             }
 
@@ -197,7 +222,16 @@ const menusio = (() => {
                 return;
             }
 
+            // build() je idempotentní – předchozí menu nejdřív odstraníme,
+            // aby nevznikl duplicitní <nav> se stejným ID
+            removeMenu();
+
             const items = findMenuItems(container, selectors, classesNotInMenu);
+
+            if (items.length === 0) {
+                console.info("Menusio: Nenalezeny žádné položky, menu se nevloží");
+                return;
+            }
 
             if (items.length < minItems) {
                 console.info(`Menusio: Nalezeno pouze ${items.length} položek, minimum je ${minItems}`);
@@ -235,10 +269,17 @@ const menusio = (() => {
     /**
      * Odstraní vygenerované menu
      */
-    const destroy = () => {
+    const removeMenu = () => {
         const menu = document.getElementById("js-menusio");
         if (menu) {
             menu.remove();
+            return true;
+        }
+        return false;
+    };
+
+    const destroy = () => {
+        if (removeMenu()) {
             console.info("Menusio: Menu bylo odstraněno");
         }
     };
