@@ -1,6 +1,6 @@
 # Menusio
 
-**v2.0.0** · Moderní JavaScriptová knihovna pro automatické generování obsahu (table of contents) z vybraných HTML elementů.
+**v2.0.1** · Moderní JavaScriptová knihovna pro automatické generování obsahu (table of contents) z vybraných HTML elementů.
 
 ## 🚀 Hlavní funkce
 
@@ -26,7 +26,7 @@
 
 ```html
 <!-- Doporučeno: připnout na verzi (stabilní) -->
-<script src="https://cdn.jsdelivr.net/gh/darangonaut/Menusio@v2.0.0/menusio.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/darangonaut/Menusio@v2.0.1/menusio.js"></script>
 
 <!-- Nebo vždy nejnovější z master (nevhodné pro produkci) -->
 <script src="https://cdn.jsdelivr.net/gh/darangonaut/Menusio@master/menusio.js"></script>
