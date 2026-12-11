@@ -12,8 +12,7 @@
 - ✅ Přístupnost (`<nav>` wrapper + ARIA)
 - ✅ Moderní ES6+ syntaxe
 - ✅ Kompletní error handling
-- ✅ Responzivní design
-- ✅ Dark mode podpora
+- ✅ Ukázkové styly (`style.css`) s responzivitou a dark mode — knihovna sama žádné CSS nevkládá
 
 ## 📦 Instalace
 
@@ -74,7 +73,7 @@ menusio.build({
 | `selectors` | string | - | **Povinný.** CSS selektory pro nadpisy (např. "h2, h3") |
 | `ordered` | boolean | false | Typ seznamu (true = číslovaný, false = odrážkový) |
 | `selectorBeforeMenu` | string | první `h1` v `article` | Selektor elementu (hledá se v celém dokumentu), za který se vloží menu |
-| `existingIds` | boolean | false | Použít existující ID místo generování nových |
+| `existingIds` | boolean | false | Použít existující ID místo generování nových (při `false` se existující ID nadpisu přepíše slugem z textu) |
 | `selectorLink` | boolean | true | Převést nadpisy na odkazy |
 | `classesNotInMenu` | array | [] | Pole CSS tříd, které se mají vyloučit z menu |
 | `minItems` | number | 0 | Minimální počet položek pro zobrazení menu (bez položek se menu nevloží nikdy) |
@@ -139,7 +138,7 @@ menusio.build({
 
 ## 🎨 Styling
 
-Menu má ID `js-menusio`, které můžete stylovat:
+Knihovna nevkládá žádné styly. Menu má ID `js-menusio`, které můžete stylovat (kompletní ukázka včetně dark mode je v `style.css`):
 
 ```css
 #js-menusio {

@@ -24,6 +24,9 @@ const menusio = (() => {
      * @throws {Error} - Pokud konfigurace není validní
      */
     const validateConfig = (config) => {
+        if (!config || typeof config !== "object") {
+            throw new Error("Menusio: build() očekává konfigurační objekt");
+        }
         if (!config.article) {
             throw new Error('Menusio: Parametr "article" je povinný');
         }
@@ -46,6 +49,8 @@ const menusio = (() => {
      */
     const findMenuItems = (container, selectors, excludeClasses = []) => {
         const elements = container.querySelectorAll(selectors);
+        // Tolerujeme i jednu třídu zadanou jako řetězec ("skip")
+        excludeClasses = [].concat(excludeClasses || []);
 
         return Array.from(elements).filter(el =>
             !excludeClasses.some(className => el.classList.contains(className))
@@ -262,7 +267,11 @@ const menusio = (() => {
             return nav;
 
         } catch (error) {
-            console.error("Menusio:", error.message);
+            // Vlastní chyby už prefix "Menusio:" mají, nezdvojujeme ho
+            const message = error.message.startsWith("Menusio:")
+                ? error.message
+                : `Menusio: ${error.message}`;
+            console.error(message);
         }
     };
 

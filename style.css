@@ -121,6 +121,19 @@ a:focus-visible {
     border-radius: 2px;
 }
 
+/* Bez plynulého scrollování pro uživatele, kteří omezují animace */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    #js-menusio a,
+    h2 a::before,
+    h3 a::before {
+        transition: none;
+    }
+}
+
 /* Print styly */
 @media print {
     #js-menusio {
